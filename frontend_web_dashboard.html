@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudySprint — Academic Task & Deadline Tracker</title>
+  <style>
+    :root {
+      --primary: #0f3d68;
+      --accent: #0284c7;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --high: #dc2626;
+      --medium: #d97706;
+      --low: #15803d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 1.25rem 1.5rem;
+    }
+    header .container {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    header h1 { margin: 0; font-size: 1.4rem; }
+    header span { font-size: 0.9rem; opacity: 0.85; }
+    main {
+      max-width: 920px;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+    }
+    .stat-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+    .stat-value { font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-top: 0.15rem; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .panel h2 { margin: 0 0 0.85rem 0; font-size: 1.05rem; color: var(--primary); }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr auto;
+      gap: 0.6rem;
+    }
+    @media (max-width: 760px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    input, select, button {
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    button.btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.btn-primary:hover { background: #0369a1; }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .filter-group button {
+      background: #e2e8f0;
+      border: none;
+      margin-right: 0.35rem;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .filter-group button.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .task-list { list-style: none; padding: 0; margin: 0; }
+    .task-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.8rem;
+      border-bottom: 1px solid #e2e8f0;
+      gap: 0.75rem;
+    }
+    .task-item:last-child { border-bottom: none; }
+    .task-item.completed .task-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .task-info { display: flex; align-items: flex-start; gap: 0.7rem; }
+    .task-title { font-weight: 600; display: block; }
+    .task-meta { font-size: 0.85rem; color: var(--muted); }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-right: 0.4rem;
+    }
+    .badge-High { background: var(--high); }
+    .badge-Medium { background: var(--medium); }
+    .badge-Low { background: var(--low); }
+    .btn-delete {
+      background: transparent;
+      color: var(--high);
+      border: 1px solid #fecaca;
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 0.35rem 0.65rem;
+    }
+    .btn-delete:hover { background: #fee2e2; }
+    .empty-state { text-align: center; color: var(--muted); padding: 1.5rem 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>StudySprint</h1>
+      <span>Academic Task &amp; Deadline Tracker &bull; Built by Jabarhi11948</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="stats-grid" aria-label="Task Summary">
+      <div class="stat-card"><div class="stat-label">Total Tasks</div><div class="stat-value" id="stat-total">0</div></div>
+      <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-value" id="stat-pending">0</div></div>
+      <div class="stat-card"><div class="stat-label">Completed</div><div class="stat-value" id="stat-completed">0</div></div>
+      <div class="stat-card"><div class="stat-label">High Priority Open</div><div class="stat-value" id="stat-high">0</div></div>
+    </section>
+
+    <section class="panel">
+      <h2>Add New Assignment or Study Task</h2>
+      <form id="task-form" class="form-grid">
+        <input type="text" id="title" placeholder="Task title (e.g., Lab 4 Report)" required />
+        <input type="text" id="course" placeholder="Course (e.g., CS-340)" required />
+        <input type="date" id="due_date" required />
+        <select id="priority" aria-label="Priority">
+          <option value="High">High Priority</option>
+          <option value="Medium" selected>Medium Priority</option>
+          <option value="Low">Low Priority</option>
+        </select>
+        <button type="submit" class="btn-primary">Add Task</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="toolbar">
+        <div class="filter-group" role="group" aria-label="Filter tasks">
+          <button type="button" data-filter="all" class="active">All</button>
+          <button type="button" data-filter="pending">Pending</button>
+          <button type="button" data-filter="completed">Completed</button>
+        </div>
+        <input type="search" id="search-input" placeholder="Filter by course or keyword..." />
+      </div>
+      <ul id="task-list" class="task-list"></ul>
+    </section>
+  </main>
+
+  <script>
+    let allTasks = [];
+    let currentFilter = 'all';
+
+    async function fetchTasks() {
+      const res = await fetch('/api/tasks');
+      allTasks = await res.json();
+      render();
+    }
+
+    function updateStats() {
+      const total = allTasks.length;
+      const completed = allTasks.filter(t => t.completed).length;
+      const pending = total - completed;
+      const high = allTasks.filter(t => !t.completed && t.priority === 'High').length;
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-pending').textContent = pending;
+      document.getElementById('stat-completed').textContent = completed;
+      document.getElementById('stat-high').textContent = high;
+    }
+
+    function render() {
+      updateStats();
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const filtered = allTasks.filter(task => {
+        if (currentFilter === 'pending' && task.completed) return false;
+        if (currentFilter === 'completed' && !task.completed) return false;
+        if (query && !task.title.toLowerCase().includes(query) && !task.course.toLowerCase().includes(query)) {
+          return false;
+        }
+        return true;
+      });
+
+      const list = document.getElementById('task-list');
+      if (filtered.length === 0) {
+        list.innerHTML = '<li class="empty-state">No tasks match the current view. Add an assignment above!</li>';
+        return;
+      }
+
+      list.innerHTML = filtered.map(task => `
+        <li class="task-item ${task.completed ? 'completed' : ''}">
+          <div class="task-info">
+            <input type="checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTask(${task.id}, this.checked)" aria-label="Mark ${escapeHtml(task.title)} completed" />
+            <div>
+              <span class="task-title">${escapeHtml(task.title)}</span>
+              <div class="task-meta">
+                <span class="badge badge-${escapeHtml(task.priority)}">${escapeHtml(task.priority)}</span>
+                <strong>${escapeHtml(task.course)}</strong> &bull; Due: ${escapeHtml(task.due_date)}
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn-delete" onclick="deleteTask(${task.id})">Delete</button>
+        </li>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
+    document.getElementById('task-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        title: document.getElementById('title').value,
+        course: document.getElementById('course').value,
+        due_date: document.getElementById('due_date').value,
+        priority: document.getElementById('priority').value
+      };
+      const res = await fetch('/api/tasks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        e.target.reset();
+        await fetchTasks();
+      }
+    });
+
+    async function toggleTask(id, completed) {
+      await fetch(`/api/tasks/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ completed })
+      });
+      await fetchTasks();
+    }
+
+    async function deleteTask(id) {
+      await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
+      await fetchTasks();
+    }
+
+    document.querySelectorAll('.filter-group button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-group button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    document.getElementById('search-input').addEventListener('input', render);
+
+    fetchTasks();
+  </script>
+</body>
+</html>
