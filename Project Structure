@@ -1,0 +1,8 @@
+studysprint-app/
+├── app.py
+├── requirements.txt
+├── test_app.py
+├── Dockerfile
+├── README.md
+└── templates/
+    └── index.html
